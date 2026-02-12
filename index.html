@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Our Memory Lane 🎀</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Quicksand:wght@500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --soft-purple: #e0c3fc;
+            --heart-pink: #ffb7b2;
+            --main-btn: #9b59b6;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            background: linear-gradient(135deg, #f3e5f5, #e1bee7, #f8bbd0);
+            height: 100vh; font-family: 'Quicksand', sans-serif;
+            display: flex; justify-content: center; align-items: center;
+            overflow: hidden; position: relative;
+        }
+
+        /* قلوب الخلفية */
+        .floating-heart {
+            position: absolute; color: var(--heart-pink);
+            pointer-events: none; animation: fly 8s linear infinite;
+            z-index: 1; opacity: 0.6;
+        }
+        @keyframes fly {
+            0% { transform: translateY(110vh) scale(0.5); opacity: 0; }
+            50% { opacity: 0.8; }
+            100% { transform: translateY(-10vh) scale(1.2); opacity: 0; }
+        }
+
+        /* شاشة القفل */
+        #lock-screen {
+            position: fixed; inset: 0; z-index: 100;
+            background: var(--soft-purple);
+            display: flex; justify-content: center; align-items: center;
+            transition: 1.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .lock-box {
+            background: white; padding: 45px; border-radius: 40px;
+            text-align: center; width: 340px; box-shadow: 0 15px 40px rgba(0,0,0,0.05);
+        }
+        .lock-box h2 { font-family: 'Dancing Script', cursive; color: #8e44ad; font-size: 2rem; margin-bottom: 25px; }
+        .input-cute {
+            width: 100%; padding: 15px; border: 2px solid #f0f0f0;
+            border-radius: 50px; text-align: center; margin-bottom: 25px; outline: none; font-size: 1.2rem;
+        }
+        .unlock-btn {
+            background: var(--main-btn); color: white; border: none;
+            padding: 12px 45px; border-radius: 50px; cursor: pointer; font-weight: bold;
+        }
+
+        /* الواجهة الرئيسية */
+        #main-app {
+            display: none; width: 100%; max-width: 400px; height: 95vh;
+            flex-direction: column; align-items: center; z-index: 10; opacity: 0; transition: 1.5s;
+        }
+
+        /* مشغل الصوت بالصورة المطلوبة */
+        .player-card {
+            background: linear-gradient(135deg, #c77dff, #9d4edd);
+            width: 90%; border-radius: 30px; padding: 18px;
+            display: flex; align-items: center; gap: 15px; color: white;
+            box-shadow: 0 12px 25px rgba(123, 31, 162, 0.2); margin: 20px 0;
+        }
+        .album-img {
+            width: 85px; height: 85px; border-radius: 18px;
+            background-image: url('https://i.postimg.cc/NjD638BG/tnzyl.webp');
+            background-size: cover; border: 3px solid rgba(255,255,255,0.3);
+        }
+        .play-btn { 
+            background: rgba(255,255,255,0.25); width: 40px; height: 40px; 
+            border-radius: 50%; display: flex; align-items: center; justify-content: center; 
+            margin-top: 10px; cursor: pointer;
+        }
+
+        /* معرض الصور بالأنيميشن السينمائي (Fade & Zoom) */
+        .photo-container {
+            position: relative; width: 90%; flex: 1;
+            background: white; padding: 12px; border-radius: 35px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.1); overflow: hidden;
+            margin-bottom: 20px;
+        }
+        .slides-wrapper { position: relative; width: 100%; height: 100%; }
+        .slide {
+            position: absolute; inset: 0; width: 100%; height: 100%;
+            object-fit: cover; border-radius: 25px;
+            opacity: 0; transform: scale(1.15) rotate(1deg);
+            transition: opacity 1s ease-in-out, transform 1s ease-in-out;
+        }
+        .slide.active { opacity: 1; transform: scale(1) rotate(0deg); z-index: 2; }
+
+        .nav-arrows {
+            position: absolute; top: 50%; width: 100%; display: flex; 
+            justify-content: space-between; padding: 0 15px; transform: translateY(-50%); z-index: 10;
+        }
+        .arrow { 
+            background: rgba(255,255,255,0.9); border: none; width: 45px; height: 45px; 
+            border-radius: 50%; color: var(--main-btn); cursor: pointer; 
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1); transition: 0.3s;
+        }
+        .arrow:hover { background: var(--main-btn); color: white; }
+    </style>
+</head>
+<body>
+
+    <div id="hearts-layer"></div>
+
+    <div id="lock-screen">
+        <div class="lock-box">
+            <h2>Our Space 🔒</h2>
+            <input type="password" id="passInput" class="input-cute" placeholder="Password..">
+            <button class="unlock-btn" onclick="check()">Unlock 💜</button>
+        </div>
+    </div>
+
+    <div id="main-app">
+        <h1 style="font-family: 'Dancing Script'; color: #8e44ad; margin-top: 20px;">Memories Archive ✨</h1>
+
+        <div class="player-card">
+            <div class="album-img"></div>
+            <div style="flex:1">
+                <b style="font-size: 1.2rem;">MOSH GEDE</b>
+                <p style="font-size: 0.8rem; opacity: 0.8;">Amr Diab 🎵</p>
+                <div class="play-btn" onclick="playMusic()"><i class="fas fa-play" id="pIcon"></i></div>
+            </div>
+            <div style="font-size: 2rem;">🎀</div>
+        </div>
+
+        <audio id="bgTrack" loop><source src="https://files.catbox.moe/fcoea6.mp3" type="audio/mpeg"></audio>
+
+        <div class="photo-container">
+            <div class="slides-wrapper">
+                <img class="slide active" src="https://i.postimg.cc/t4nG88RR/IMG-20260211-WA0013.jpg">
+                <img class="slide" src="https://i.postimg.cc/dVZcggQZ/IMG-20260211-WA0015.jpg">
+                <img class="slide" src="https://i.postimg.cc/fRSQ11WJ/IMG-20260211-WA0017.jpg">
+                <img class="slide" src="https://i.postimg.cc/XYB6ttNr/IMG-20260211-WA0018.jpg">
+                <img class="slide" src="https://i.postimg.cc/GmTn6638/IMG-20260211-WA0019.jpg">
+                <img class="slide" src="https://i.postimg.cc/T35vBB2W/IMG-20260211-WA0020.jpg">
+                <img class="slide" src="https://i.postimg.cc/jSnYBBqP/IMG-20260211-WA0021.jpg">
+                <img class="slide" src="https://i.postimg.cc/x1NVBBjH/IMG-20260211-WA0022.jpg">
+                <img class="slide" src="https://i.postimg.cc/13V1bbRD/IMG-20260211-WA0023.jpg">
+                <img class="slide" src="https://i.postimg.cc/9QwHssXG/IMG-20260211-WA0024.jpg">
+                <img class="slide" src="https://i.postimg.cc/cLtGPP1R/IMG-20260211-WA0026.jpg">
+                <img class="slide" src="https://i.postimg.cc/nh9fNNVK/IMG-20260211-WA0027.jpg">
+            </div>
+            <div class="nav-arrows">
+                <button class="arrow" onclick="move(-1)"><i class="fas fa-chevron-left"></i></button>
+                <button class="arrow" onclick="move(1)"><i class="fas fa-chevron-right"></i></button>
+            </div>
+        </div>
+        <p style="font-family: 'Dancing Script'; color: #8e44ad; font-size: 1.2rem; margin-bottom: 10px;">For you @Xbet1du 🌸</p>
+    </div>
+
+    <script>
+        function makeHearts() {
+            const container = document.getElementById('hearts-layer');
+            for(let i=0; i<15; i++) {
+                const h = document.createElement('div');
+                h.innerHTML = '❤'; h.className = 'floating-heart';
+                h.style.left = Math.random() * 100 + 'vw';
+                h.style.animationDelay = Math.random() * 5 + 's';
+                h.style.fontSize = (15 + Math.random() * 20) + 'px';
+                container.appendChild(h);
+            }
+        }
+        makeHearts();
+
+        function check() {
+            if(document.getElementById('passInput').value === "roma") {
+                document.getElementById('lock-screen').style.transform = 'translateY(-100%)';
+                const app = document.getElementById('main-app');
+                app.style.display = 'flex';
+                setTimeout(() => app.style.opacity = '1', 100);
+            } else { alert("رمز خاطئ يا صاحبي 🌸"); }
+        }
+
+        let curr = 0;
+        const s = document.querySelectorAll('.slide');
+        function move(dir) {
+            s[curr].classList.remove('active');
+            curr = (curr + dir + s.length) % s.length;
+            s[curr].classList.add('active');
+        }
+
+        const a = document.getElementById('bgTrack');
+        const i = document.getElementById('pIcon');
+        function playMusic() {
+            if(a.paused) { a.play(); i.className = "fas fa-pause"; }
+            else { a.pause(); i.className = "fas fa-play"; }
+        }
+    </script>
+</body>
+</html>
